@@ -1,0 +1,22 @@
+# Compiled files
+*.o
+*.a
+*.so
+*.so.*
+*.exe
+spike_systemc
+ptr_chase_rv64
+arraygen
+
+# Build directories
+build/
+cmake-build-*/
+__pycache__/
+
+# Temporary files
+*.log
+*.tmp
+
+# Python
+.venv/
+*.pyc

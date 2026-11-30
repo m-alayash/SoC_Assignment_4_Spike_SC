@@ -1,0 +1,48 @@
+diff --git a/riscv/sim.cc b/riscv/sim.cc
+index 1e08490d..7b9c5eef 100644
+--- a/riscv/sim.cc
++++ b/riscv/sim.cc
+@@ -23,6 +23,10 @@
+ #include <sys/types.h>
+ #include "imsic.h"
+ 
++#ifdef SYSTEMC_INTEGRATION
++extern "C" void systemc_wait_for_clock();
++#endif
++
+ volatile bool ctrlc_pressed = false;
+ static void handle_signal(int sig)
+ {
+@@ -536,9 +540,23 @@ void sim_t::idle()
+   if (debug || ctrlc_pressed)
+     interactive();
+   else {
++#ifdef SYSTEMC_INTEGRATION
++    if (instruction_limit.has_value() && *instruction_limit == 0) {
++      htif_exit(0);
++      return;
++    }
++
++    systemc_wait_for_clock();
++    step(1);
++
++    if (instruction_limit.has_value()) {
++      --(*instruction_limit);
++      if (*instruction_limit == 0)
++        htif_exit(0);
++    }
++#else
+     if (instruction_limit.has_value()) {
+       if (*instruction_limit < INTERLEAVE) {
+-        // Final step.
+         step(*instruction_limit);
+         htif_exit(0);
+         *instruction_limit = 0;
+@@ -547,6 +565,7 @@ void sim_t::idle()
+       *instruction_limit -= INTERLEAVE;
+     }
+     step(INTERLEAVE);
++#endif
+   }
+ 
+   if (remote_bitbang) {

@@ -1,0 +1,26 @@
+diff --git a/riscv/cachesim.cc b/riscv/cachesim.cc
+index 24e87d37..9b8d232f 100644
+--- a/riscv/cachesim.cc
++++ b/riscv/cachesim.cc
+@@ -6,6 +6,11 @@
+ #include <iostream>
+ #include <iomanip>
+ 
++#ifdef SYSTEMC_INTEGRATION
++extern "C" void systemc_record_cache_miss(uint64_t, bool);
++#endif
++
++
+ cache_sim_t::cache_sim_t(size_t _sets, size_t _ways, size_t _linesz, const char* _name)
+ : sets(_sets), ways(_ways), linesz(_linesz), name(_name), log(false)
+ {
+@@ -132,6 +137,9 @@ void cache_sim_t::access(uint64_t addr, size_t bytes, bool store)
+   }
+ 
+   store ? write_misses++ : read_misses++;
++#ifdef SYSTEMC_INTEGRATION
++  systemc_record_cache_miss(addr, store);
++#endif
+   if (log)
+   {
+     std::cerr << name << " "
