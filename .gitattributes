@@ -3,3 +3,5 @@
 Dockerfile text eol=lf
 *.cpp text eol=lf
 *.h text eol=lf
+*.csv text eol=lf
+.gitattributes text eol=lf
